@@ -1,9 +1,6 @@
-import React from 'react'
 import { useEffect,useState } from 'react';
 import {Sun,Moon} from 'lucide-react';
 import {NavLink,Outlet} from 'react-router-dom'
-
-
 
 const Layout = () => {
     const [darkMode,setDarkMode] = useState<boolean>(() => localStorage.getItem("theme") === "dark")
