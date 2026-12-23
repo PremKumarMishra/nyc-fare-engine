@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background-color: #0f172a; /* slate-900 */
+  color: #f1f5f9;            /* slate-100 */
+  border: 1px solid #1e293b; /* slate-800 */
+}
+
+.dark .leaflet-popup-close-button {
+  color: #94a3b8 !important; /* slate-400 */
+}
+
+.dark .leaflet-control-zoom a {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #1e293b !important;
+}
+
+@theme {
+  --animate-shimmer: shimmer 1.5s infinite linear;
+
+  @keyframes shimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  --animate-modal: modal 1s 1 ease-in forwards;
+  @keyframes modal {
+    0% {
+        transform : translateY(-100%);
+    }    
+    100%
+    {
+        transform : translateY(100%);
+    }
+  }
+}
