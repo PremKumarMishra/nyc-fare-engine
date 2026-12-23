@@ -1,5 +1,5 @@
 import {type LatLngExpression,type LatLng, type LatLngBoundsExpression } from 'leaflet'
-import { useEffect, useState} from 'react'
+import {useState} from 'react'
 import { MapContainer,TileLayer,Marker,Popup } from 'react-leaflet'
 import {LocateFixed,MapPin } from 'lucide-react'
 import MapClickHandler from './MapClickHandler'
