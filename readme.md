@@ -243,10 +243,6 @@ flowchart TD
     H --> I["Estimated fare"]
 ```
 
-The following diagram captures the pipeline as rendered in the application:
-
-![Model pipeline diagram](frontend/public/assets/model-pipeline.png)
-
 ### Baseline Model Comparison
 
 The first six regression models were benchmarked on R², RMSE, and MAE. Higher R² and lower error metrics indicate better performance.
