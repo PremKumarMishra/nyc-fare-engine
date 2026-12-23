@@ -34,7 +34,7 @@ const Home = () => {
     const [isFetching,setIsFetching] = useState<boolean>(false);
     const [data,setData] = useState< ResponseDataType| null>(null);
 
-    const {showInfo, showError, closeModal} = useModal();
+    const {showError} = useModal();
 
 
     //Theme Use Effect
