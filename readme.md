@@ -215,6 +215,50 @@ The `backend/project.ipynb` notebook contains the complete model-building proces
 - Random Forest and Gradient Boosting hyperparameter tuning
 - Final model serialization with Joblib
 
+### Model Pipeline Architecture
+
+The custom transformer extracts pickup-time features before the parallel column pipelines encode numerical, borough, and taxi-zone inputs. The transformed columns feed the final Gradient Boosting Regressor.
+
+```mermaid
+flowchart TD
+    A["Ride inputs\npickup time, passengers, distance,\npickup/dropoff zones and boroughs"] --> B["FeatureTransformer"]
+    B --> C["ColumnTransformer"]
+
+    subgraph C["Parallel Column Pipelines"]
+        D["Numerical pipeline"] --> D1["SimpleImputer"]
+        D1 --> D2["StandardScaler"]
+
+        E["Borough pipeline"] --> E1["SimpleImputer"]
+        E1 --> E2["OneHotEncoder"]
+
+        F["Zone pipeline"] --> F1["SimpleImputer"]
+        F1 --> F2["TargetEncoder"]
+        F2 --> F3["StandardScaler"]
+    end
+
+    D2 --> G["Feature matrix"]
+    E2 --> G
+    F3 --> G
+    G --> H["GradientBoostingRegressor"]
+    H --> I["Estimated fare"]
+```
+
+### Baseline Model Comparison
+
+The first six regression models were benchmarked on R², RMSE, and MAE. Higher R² and lower error metrics indicate better performance.
+
+| R² score | RMSE | MAE |
+| --- | --- | --- |
+| ![R² score comparison](frontend/public/assets/r2-comparison.png) | ![RMSE comparison](frontend/public/assets/rmse-comparison.png) | ![MAE comparison](frontend/public/assets/mae-comparison.png) |
+
+Random Forest and Gradient Boosting Regressor were the strongest baseline candidates and were selected for hyperparameter tuning.
+
+### Tuned Final Models
+
+The tuned Random Forest and Gradient Boosting Regressors were compared before Joblib serialization:
+
+![Tuned model comparison](frontend/public/assets/tuned-models-comparison.png)
+
 The frontend `/study` route provides a visual summary of the pipeline and model comparisons.
 
 ## Frontend Commands
