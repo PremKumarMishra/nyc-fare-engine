@@ -27,31 +27,12 @@ interface ResponseDataType
 const Home = () => {
     const NYC_CENTER:LatLngExpression = [40.7128, -74.0060];
     const NYC_MAX_BOUNDS:LatLngBoundsExpression = [[40.4774, -74.2591],[40.9176, -73.7002]];
-    const [darkMode,setDarkMode] = useState<boolean>(() => localStorage.getItem("theme") === "dark")
     const [passengers,setPassengers] = useState("1");
     const [pickupPos,setPickupPos] = useState<LatLng | null>(null);
     const [dropoffPos,setDropoffPos] = useState<LatLng | null>(null);
     const [isFetching,setIsFetching] = useState<boolean>(false);
     const [data,setData] = useState< ResponseDataType| null>(null);
-
     const {showError} = useModal();
-
-
-    //Theme Use Effect
-    useEffect(() => {
-        const root = document.documentElement;
-        if(darkMode)
-        {
-            root.classList.add("dark")
-            localStorage.setItem("theme","dark")
-        }
-        else
-        {
-            root.classList.remove("dark")
-            localStorage.setItem("theme","light")
-        }
-
-    },[darkMode])
 
     const handleMapClick = (latlng : LatLng) =>
     {
