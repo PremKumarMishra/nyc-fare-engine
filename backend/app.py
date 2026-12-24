@@ -1,25 +1,3 @@
-# sample_ride = pd.DataFrame([{
-#     "pickup": "2019-03-15 17:30:00",
-#     "passengers": 1,
-#     "distance": 3.2,
-#     "color": "yellow",
-#     "payment": "credit card",
-#     "pickup_borough": "Manhattan",
-#     "dropoff_borough": "Manhattan",
-#     "pickup_zone": "Midtown Center",
-#     "dropoff_zone": "Upper East Side South",
-# }])
-
-
-# import requests
-
-# OPEN_STREETMAP_API = 'https://nominatim.openstreetmap.org/reverse'
-# params = {"format": "jsonv2", "lat": 40.5788, "lon":  -73.9634,"addressdetails" : 1} 
-# headers={ 'User-Agent': 'NYCTaxiFareEstimator/1.0' }
-# resp = requests.get(OPEN_STREETMAP_API,params,headers=headers)
-# print(resp.json())
-
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -27,13 +5,14 @@ from fastapi.exceptions import HTTPException
 import dotenv
 import joblib
 from schema.ride import RideRequest,Fare
-from service.street_map import get_zones_info
+from service.street_map import load_taxi_zones,get_zones_info
 import pandas as pd
 import os
 
-#Load Env File
+#Load Env File,ML Model And NYC Taxi Zones
 dotenv.load_dotenv(".env")
 nyc_model = joblib.load("data/model/NYC_Taxi_GBR.joblib")
+load_taxi_zones(os.getenv("GEO_JSON_PATH"))
 
 
 app = FastAPI(title="NewYork Taxi Backend",description="A micro backend server for exposing model with frontend",version="1.0")
@@ -60,7 +39,6 @@ async def predict(ride:RideRequest):
         **zone_info
     }])
     fare = nyc_model.predict(df)
-    print(fare)
     fare_model = Fare(pickup=ride.pickup,passengers=ride.passengers,**zone_info,fare=fare)
     return fare_model.model_dump(mode="json")
 
