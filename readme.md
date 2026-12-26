@@ -2,7 +2,7 @@
 
 An end-to-end NYC taxi fare prediction application. Users select pickup and dropoff locations on an interactive map, and a FastAPI backend returns an estimated fare using a trained Gradient Boosting Regressor.
 
-The project includes a React user interface, a FastAPI prediction service, reverse geocoding and route-distance lookups, and a Jupyter notebook that documents the data preparation, model comparison, tuning, and evaluation workflow.
+The project includes a React user interface, a FastAPI prediction service, local NYC taxi-zone lookup, Haversine route-distance calculation, and a Jupyter notebook that documents the data preparation, model comparison, tuning, and evaluation workflow.
 
 ## Features
 
@@ -33,9 +33,9 @@ The project includes a React user interface, a FastAPI prediction service, rever
 - Pandas
 - scikit-learn
 - Joblib
-- HTTPX
-- OpenStreetMap Nominatim
-- OSRM routing
+- Shapely
+- Local NYC GeoJSON taxi-zone data
+- Haversine distance calculation
 
 ## Project Structure
 
@@ -44,13 +44,15 @@ nyc-fare-engine/
 ├── backend/
 │   ├── app.py                           # FastAPI application and prediction endpoint
 │   ├── project.ipynb                    # Data analysis and model training notebook
-│   ├── data/model/NYC_Taxi_GBR.joblib  # Trained fare prediction model
+│   ├── data/
+│   │   ├── model/NYC_Taxi_GBR.joblib   # Trained fare prediction model
+│   │   └── nyc_taxi_zones.geojson      # NYC taxi-zone polygons and borough metadata
 │   ├── ml/transformers/
 │   │   └── feature_transformer.py      # Temporal feature engineering
 │   ├── schema/
 │   │   └── ride.py                     # Request and response models
 │   └── service/
-│       └── street_map.py               # Geocoding and route distance service
+│       └── street_map.py               # Taxi-zone lookup and Haversine distance service
 └── frontend/
     ├── src/
     │   ├── components/                 # Map, result, navigation, and modal UI
@@ -62,8 +64,8 @@ nyc-fare-engine/
 
 1. The frontend accepts a pickup point, dropoff point, and passenger count.
 2. FastAPI validates the coordinates and ride payload.
-3. The backend reverse-geocodes both points with OpenStreetMap Nominatim to find zone and borough names.
-4. OSRM calculates the drivable route distance in miles.
+3. The backend uses a local NYC taxi-zone GeoJSON dataset and Shapely point-in-polygon checks to find pickup and dropoff zones and boroughs without a geocoding API.
+4. The backend calculates trip distance with the Haversine formula, so prediction availability does not depend on an external routing-distance service.
 5. The Gradient Boosting pipeline combines the temporal, passenger, zone, borough, and distance features to estimate the fare.
 
 ## Prerequisites
@@ -88,30 +90,14 @@ Create a Python virtual environment and install the backend dependencies:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install fastapi "uvicorn[standard]" python-dotenv joblib pandas httpx scikit-learn
+pip install fastapi "uvicorn[standard]" python-dotenv joblib pandas scikit-learn shapely
 ```
 
 Create `backend/.env`:
 
 ```dotenv
 CORS_ORIGIN=http://localhost:5173
-OPEN_STREETMAP_API=https://nominatim.openstreetmap.org/reverse
-PROJECT_OSRM_API=https://router.project-osrm.org/route/v1/driving/{},{};{},{}?overview=false
 ```
-
-`PROJECT_OSRM_API` must be a format string with four `{}` placeholders in this order:
-
-```text
-pickup longitude, pickup latitude, dropoff longitude, dropoff latitude
-```
-
-For example:
-
-```dotenv
-PROJECT_OSRM_API=https://router.project-osrm.org/route/v1/driving/{},{};{},{}?overview=false
-```
-
-The application calls `.format(slng, slat, dlng, dlat)`, so the URL should contain one placeholder pair for each route coordinate.
 
 ### 3. Configure the frontend
 
@@ -220,9 +206,10 @@ The `backend/project.ipynb` notebook contains the complete model-building proces
 The custom transformer extracts pickup-time features before the parallel column pipelines encode numerical, borough, and taxi-zone inputs. The transformed columns feed the final Gradient Boosting Regressor.
 
 ```mermaid
+%%{init: {"flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
 flowchart TD
-    A["Ride inputs\npickup time, passengers, distance,\npickup/dropoff zones and boroughs"] --> B["FeatureTransformer"]
-    B --> C["ColumnTransformer"]
+    A["Ride inputs<br/>pickup time, passengers, distance,<br/>pickup/dropoff zones and boroughs"] --> B["FeatureTransformer"]
+    B --> J["ColumnTransformer"]
 
     subgraph C["Parallel Column Pipelines"]
         D["Numerical pipeline"] --> D1["SimpleImputer"]
@@ -239,8 +226,14 @@ flowchart TD
     D2 --> G["Feature matrix"]
     E2 --> G
     F3 --> G
+    J --> D
+    J --> E
+    J --> F
     G --> H["GradientBoostingRegressor"]
     H --> I["Estimated fare"]
+
+    classDef centerBox text-align:center;
+    class A,B,J,D,D1,D2,E,E1,E2,F,F1,F2,F3,G,H,I centerBox;
 ```
 
 ### Baseline Model Comparison
