@@ -46,7 +46,8 @@ nyc-fare-engine/
 │   ├── project.ipynb                    # Data analysis and model training notebook
 │   ├── data/
 │   │   ├── model/NYC_Taxi_GBR.joblib   # Trained fare prediction model
-│   │   └── nyc_taxi_zones.geojson      # NYC taxi-zone polygons and borough metadata
+│   │   └── zones/
+│   │       └── NYC_taxi_zones.geojson  # NYC taxi-zone polygons and borough metadata
 │   ├── ml/transformers/
 │   │   └── feature_transformer.py      # Temporal feature engineering
 │   ├── schema/
@@ -209,9 +210,10 @@ The custom transformer extracts pickup-time features before the parallel column 
 %%{init: {"flowchart": {"htmlLabels": true, "curve": "basis"}}}%%
 flowchart TD
     A["Ride inputs<br/>pickup time, passengers, distance,<br/>pickup/dropoff zones and boroughs"] --> B["FeatureTransformer"]
-    B --> J["ColumnTransformer"]
+    B --> C["ColumnTransformer"]
 
-    subgraph C["Parallel Column Pipelines"]
+    subgraph P["Parallel Column Pipelines"]
+        direction LR
         D["Numerical pipeline"] --> D1["SimpleImputer"]
         D1 --> D2["StandardScaler"]
 
@@ -223,17 +225,17 @@ flowchart TD
         F2 --> F3["StandardScaler"]
     end
 
+    C --> D
+    C --> E
+    C --> F
     D2 --> G["Feature matrix"]
     E2 --> G
     F3 --> G
-    J --> D
-    J --> E
-    J --> F
     G --> H["GradientBoostingRegressor"]
     H --> I["Estimated fare"]
 
-    classDef centerBox text-align:center;
-    class A,B,J,D,D1,D2,E,E1,E2,F,F1,F2,F3,G,H,I centerBox;
+    classDef centered text-align:center;
+    class A,B,C,P,D,D1,D2,E,E1,E2,F,F1,F2,F3,G,H,I centered;
 ```
 
 ### Baseline Model Comparison
